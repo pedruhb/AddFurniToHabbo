@@ -11,7 +11,7 @@
 	<script id="applicationScript" type="text/javascript" src="ConfigPage.js"></script>
 	<style>
 		.mb-3 {
-			margin-bottom: 0.8rem !important;
+			margin-bottom: 0.45rem !important;
 		}
 	</style>
 	<script>
@@ -32,6 +32,7 @@
 			document.getElementById("mysqlPageQuery").value = configData.mysqlSettings.pageQuery;
 			document.getElementById("mysqlUpdateIdQuery").value = configData.mysqlSettings.updateIdQuery;
 			document.getElementById("furnidataPath").value = configData.pathSettings.furnidata;
+			document.getElementById("furnidataJsonPath").value = configData.pathSettings.furnidataJson;
 		});
 
 		function save() {
@@ -48,6 +49,7 @@
 			mysqlSettings.pageQuery = document.getElementById("mysqlPageQuery").value;
 			mysqlSettings.updateIdQuery = document.getElementById("mysqlUpdateIdQuery").value;
 			pathSettings.furnidata = document.getElementById("furnidataPath").value;
+			pathSettings.furnidataJson = document.getElementById("furnidataJsonPath").value;
 			configData.mysqlSettings = mysqlSettings;
 			configData.pathSettings = pathSettings;
 			ipcRenderer.send("saveSettings", configData);
@@ -87,7 +89,7 @@
 ">
 
 			<div style="display: flex;aling-items: center;justify-content: space-between;">
-				<div class="input-group mb-3" style="width: 186px;/* padding-right: 6px; */">
+				<div class="input-group mb-3" style="width: 186px;">
 					<div class="input-group-prepend">
 						<span class="input-group-text" id="inputGroup-sizing-default">Host</span>
 					</div>
@@ -103,7 +105,7 @@
 				</div>
 
 
-				<div class="input-group mb-3" style="width: 214px;/* padding-right: 6px; */">
+				<div class="input-group mb-3" style="width: 214px;">
 					<div class="input-group-prepend">
 						<span class="input-group-text" id="inputGroup-sizing-default">DB Name</span>
 					</div>
@@ -130,7 +132,7 @@
 				</div>
 			</div>
 
-			<div class="input-group mb-3" style="/* width: 600px; */">
+			<div class="input-group mb-3">
 				<div class="input-group-prepend">
 					<span class="input-group-text" id="inputGroup-sizing-default">Furniture Query</span>
 				</div>
@@ -138,7 +140,7 @@
 					aria-describedby="inputGroup-sizing-default">
 			</div>
 
-			<div class="input-group mb-3" style="/* width: 600px; */">
+			<div class="input-group mb-3">
 				<div class="input-group-prepend">
 					<span class="input-group-text" id="inputGroup-sizing-default">Item Query</span>
 				</div>
@@ -146,7 +148,7 @@
 					aria-describedby="inputGroup-sizing-default">
 			</div>
 
-			<div class="input-group mb-3" style="/* width: 600px; */">
+			<div class="input-group mb-3">
 				<div class="input-group-prepend">
 					<span class="input-group-text" id="inputGroup-sizing-default">Page Query</span>
 				</div>
@@ -154,7 +156,7 @@
 					aria-describedby="inputGroup-sizing-default">
 			</div>
 
-			<div class="input-group mb-3" style="/* width: 600px; */">
+			<div class="input-group mb-3">
 				<div class="input-group-prepend">
 					<span class="input-group-text" id="inputGroup-sizing-default">Update Id Query</span>
 				</div>
@@ -162,12 +164,22 @@
 					aria-describedby="inputGroup-sizing-default">
 			</div>
 
-			<div class="input-group mb-3" style="/* width: 600px; */">
+			<div class="input-group mb-3">
 				<div class="input-group-prepend">
-					<span class="input-group-text" id="inputGroup-sizing-default">Furnidata Path
+					<span class="input-group-text" id="inputGroup-sizing-default">Furnidata.xml Path
 					</span>
 				</div>
 				<input type="text" class="form-control" aria-label="Default" id="furnidataPath"
+					aria-describedby="inputGroup-sizing-default">
+			</div>
+
+
+			<div class="input-group mb-3">
+				<div class="input-group-prepend">
+					<span class="input-group-text" id="inputGroup-sizing-default">Furnidata.json Path
+					</span>
+				</div>
+				<input type="text" class="form-control" aria-label="Default" id="furnidataJsonPath"
 					aria-describedby="inputGroup-sizing-default">
 			</div>
 

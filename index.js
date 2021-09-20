@@ -52,7 +52,7 @@ ipcMain.on("addFurnis", (event, furnis) => {
     addItem.loadFile(path.join(__dirname, 'ui', 'AddItem.html'));
     addItem.once('ready-to-show', () => {
         addItem.send("setFurnis", furnis);
-        addItem.webContents.openDevTools();
+       // addItem.webContents.openDevTools();
         log("Loading catalog_pages...");
         var mySqlCon = mysql.createConnection({
             host: configData.mysqlSettings.hostname,
@@ -80,28 +80,47 @@ ipcMain.on("startAddItems", async (event, furnis, neworexisting, selectPageAdd, 
 
     console.log(`neworexisting: ${neworexisting} / selectPageAdd: ${selectPageAdd} / pageName: ${pageName} / parentPage: ${parentPage}`);
 
-    /* Read, check and parse furnidata.xml */
-    if (!existsSync(String(configData.pathSettings.furnidata))) {
-        errorAlert("Furnidata.xml not exists!", addItem);
+    if ((String(configData.pathSettings.furnidataJson).length == 0) && String(configData.pathSettings.furnidata).length == 0) {
+        errorAlert("No furnidata file!", addItem);
         return;
     }
-    const cheerio = require('cheerio');
-    var resultJson = await new Promise(resolve => {
-        log(`Reading furnidata.xml => ${String(configData.pathSettings.furnidata)}`);
-        readFile(String(configData.pathSettings.furnidata), (err, data) => {
-            log(`Parsing furnidata.xml`)
-            if (err) {
-                errorAlert("Invalid Furnidata.xml", addItem);
-                log(`Error parser furnidata.xml => ${err}`);
-                throw err;
-            }
-            resolve(data);
-        });
-    });
 
-    var $furnidata = cheerio.load(resultJson, {
-        xmlMode: true
-    })
+    /* Read, check and parse furnidata.json */
+    if (String(configData.pathSettings.furnidataJson).length > 0) {
+        if (existsSync(configData.pathSettings.furnidataJson)) {
+            furnidataJson = require(configData.pathSettings.furnidataJson);
+        } else {
+            errorAlert("Furnidata.json not exists!", addItem);
+            return;
+        }
+    }
+
+    /* Read, check and parse furnidata.xml */
+    if (String(configData.pathSettings.furnidata).length > 0) {
+
+        if (!existsSync(String(configData.pathSettings.furnidata))) {
+            errorAlert("Furnidata.xml not exists!", addItem);
+            return;
+        }
+        const cheerio = require('cheerio');
+        var resultJson = await new Promise(resolve => {
+            log(`Reading furnidata.xml => ${String(configData.pathSettings.furnidata)}`);
+            readFile(String(configData.pathSettings.furnidata), (err, data) => {
+                log(`Parsing furnidata.xml`)
+                if (err) {
+                    errorAlert("Invalid Furnidata.xml", addItem);
+                    log(`Error parser furnidata.xml => ${err}`);
+                    throw err;
+                }
+                resolve(data);
+            });
+        });
+
+        var $furnidata = cheerio.load(resultJson, {
+            xmlMode: true
+        })
+
+    }
 
     /* MySQL Connect */
     var mySqlCon = mysql.createConnection({
@@ -185,25 +204,46 @@ ipcMain.on("startAddItems", async (event, furnis, neworexisting, selectPageAdd, 
         });
 
         /* Add to XML */
-        xml = `<furnitype id="${baseItemId}" classname="${furnis[i].classname}"><name>${furnis[i].name}</name><description>${furnis[i].description}</description><adurl></adurl><offerid>-1</offerid><rentofferid></rentofferid><rentbuyout></rentbuyout></furnitype>\n`;
-        if (furnis[i].wallitem)
-            $furnidata('wallitemtypes').append(xml);
-        else
-            $furnidata('roomitemtypes').append(xml);
+        if (String(configData.pathSettings.furnidata).length > 0) {
+            xml = `<furnitype id="${baseItemId}" classname="${furnis[i].classname}"><name>${furnis[i].name}</name><description>${furnis[i].description}</description><adurl></adurl><offerid>-1</offerid><rentofferid></rentofferid><rentbuyout></rentbuyout></furnitype>\n`;
+            if (furnis[i].wallitem)
+                $furnidata('wallitemtypes').append(xml);
+            else
+                $furnidata('roomitemtypes').append(xml);
+        }
+
+
+        if (String(configData.pathSettings.furnidataJson).length > 0) {
+            if (furnis[i].wallitem) {
+                furnidataJson.wallitemtypes.furnitype.push({ id: baseItemId, classname: furnis[i].classname, revision: 61856, category: "", defaultdir: 0, xdim: 1, ydim: 1, partcolors: { color: [] }, name: furnis[i].name, description: furnis[i].description, adurl: "", offerid: baseItemId, buyout: true, rentofferid: -1, rentbuyout: false, bc: true, excludeddynamic: false, customparams: "", specialtype: 1, canstandon: false, cansiton: false, canlayon: false, furniline: "phb", environment: "", rare: false });
+            } else {
+                furnidataJson.roomitemtypes.furnitype.push({ id: baseItemId, classname: furnis[i].classname, revision: 61856, category: "", defaultdir: 0, xdim: 1, ydim: 1, partcolors: { color: [] }, name: furnis[i].name, description: furnis[i].description, adurl: "", offerid: baseItemId, buyout: true, rentofferid: -1, rentbuyout: false, bc: true, excludeddynamic: false, customparams: "", specialtype: 1, canstandon: false, cansiton: false, canlayon: false, furniline: "phb", environment: "", rare: false });
+            }
+        }
 
     }
 
-    log(`Saving furnidata.xml in ${String(configData.pathSettings.furnidata)}`);
-    writeFile(String(configData.pathSettings.furnidata), $furnidata.xml(), (err) => {
-        if (err) {
-            log(`Error saving furnidata.xml => ${err}`);
-            throw err;
-        }
-    });
+    if (String(configData.pathSettings.furnidata).length > 0) {
+        /* Save furnidata.xml */
+        log(`Saving furnidata.xml in ${String(configData.pathSettings.furnidata)}`);
+        writeFile(String(configData.pathSettings.furnidata), $furnidata.xml(), (err) => {
+            if (err) {
+                log(`Error saving furnidata.xml => ${err}`);
+                throw err;
+            }
+        });
+    }
+
+    if (String(configData.pathSettings.furnidataJson).length > 0) {
+        /* Save furnidata.json */
+        writeFile(configData.pathSettings.furnidataJson, JSON.stringify(furnidataJson), (err) => {
+            if (err)
+                console.log('error', err);
+        });
+    }
 
     mainWindow.send("finished");
     log("Finished items.");
-
 });
 
 ipcMain.on("saveSettings", (event, config) => {
@@ -236,7 +276,7 @@ function errorAlert(message, parent) {
         }
     });
     errorWindow.loadFile(path.join(__dirname, 'ui', 'AlertError.html'));
-    errorWindow.webContents.openDevTools()
+    //errorWindow.webContents.openDevTools()
     errorWindow.once('ready-to-show', () => {
         errorWindow.show();
         errorWindow.send("setMessage", message);
@@ -258,7 +298,7 @@ function log(message) {
 
 function createDefaultConfig() {
     log(`Creating default configuration file in "${path.join(appPath, 'phb_furniture_inserter_settings.json')}"`);
-    configData = { pathSettings: { furnidata: "C:/test/swf/gamedata/furnidata.xml" }, mysqlSettings: { hostname: "localhost", port: 3306, username: "root", password: "123456", database: "habbo", furniQuery: "INSERT INTO `items_base` (`public_name`, `item_name`, `type`, `width`, `length`, `stack_height`, `allow_stack`, `allow_sit`, `allow_lay`, `allow_walk`, `allow_gift`, `allow_trade`, `allow_recycle`, `allow_marketplace_sell`, `allow_inventory_stack`, `interaction_type`, `interaction_modes_count`, `vending_ids`, `multiheight`, `customparams`, `effect_id_male`, `effect_id_female`, `clothing_on_walk`) VALUES (:name, :classname, :type, :width, :length, :stack_height, :allow_stack, :allow_sit, :allow_lay, :allow_walk, :allow_gift, :allow_trade, :allow_recycle, :allow_marketplace_sell, :allow_inventory_stack, :interaction, :interaction_count, :vending_ids, :multiheight, :customparams, :effect_id_male, :effect_id_female, :clothing_walk);", itemQuery: "INSERT INTO `catalog_items` (`item_ids`, `page_id`, `catalog_name`) VALUES (:itemid, :pageid, :name);", pageQuery: "INSERT INTO `catalog_pages` (`parent_id`, `caption`) VALUES (:parentid, :caption);", updateIdQuery: "UPDATE items_base SET sprite_id = :id WHERE id = :id" } };
+    configData = { pathSettings: { furnidata: "C:/test/swf/gamedata/furnidata.xml", furnidataJson: "C:/test/swf/gamedata/furnidata.json" }, mysqlSettings: { hostname: "localhost", port: 3306, username: "root", password: "123456", database: "habbo", furniQuery: "INSERT INTO `items_base` (`public_name`, `item_name`, `type`, `width`, `length`, `stack_height`, `allow_stack`, `allow_sit`, `allow_lay`, `allow_walk`, `allow_gift`, `allow_trade`, `allow_recycle`, `allow_marketplace_sell`, `allow_inventory_stack`, `interaction_type`, `interaction_modes_count`, `vending_ids`, `multiheight`, `customparams`, `effect_id_male`, `effect_id_female`, `clothing_on_walk`) VALUES (:name, :classname, :type, :width, :length, :stack_height, :allow_stack, :allow_sit, :allow_lay, :allow_walk, :allow_gift, :allow_trade, :allow_recycle, :allow_marketplace_sell, :allow_inventory_stack, :interaction, :interaction_count, :vending_ids, :multiheight, :customparams, :effect_id_male, :effect_id_female, :clothing_walk);", itemQuery: "INSERT INTO `catalog_items` (`item_ids`, `page_id`, `catalog_name`) VALUES (:itemid, :pageid, :name);", pageQuery: "INSERT INTO `catalog_pages` (`parent_id`, `caption`) VALUES (:parentid, :caption);", updateIdQuery: "UPDATE items_base SET sprite_id = :id WHERE id = :id" } };
     writeFile(path.join(appPath, 'phb_furniture_inserter_settings.json'), JSON.stringify(configData), (err) => { if (err) console.log('error', err); });
 }
 
@@ -278,7 +318,7 @@ app.on('ready', () => {
         }
     })
     mainWindow.loadFile(path.join(__dirname, 'ui', 'HomePage.html'))
-    mainWindow.webContents.openDevTools()
+   // mainWindow.webContents.openDevTools()
     mainWindow.once('ready-to-show', () => {
         mainWindow.show();
         if (!existsSync(path.join(appPath, 'phb_furniture_inserter_settings.json'))) {
