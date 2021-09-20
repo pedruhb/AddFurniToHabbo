@@ -1,0 +1,21 @@
+{
+  "name": "addfurnitohabbo",
+  "version": "1.0.0",
+  "description": "Add furni to hotel",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "electron --trace-warnings index.js",
+    "build": "electron-builder --win"
+  },
+  "author": "PHBServices",
+  "license": "ISC",
+  "dependencies": {
+    "@electron/remote": "^2.0.1",
+    "cheerio": "^1.0.0-rc.10",
+    "electron": "^14.0.1",
+    "fs": "^0.0.1-security",
+    "mysql": "^2.18.1",
+    "path": "^0.12.7"
+  }
+}

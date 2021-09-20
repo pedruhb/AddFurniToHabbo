@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<furnidata>
+  <roomitemtypes>
+  <furnitype id="1425626596" classname="hear4"><name>hear4 name</name><description>hear4 desc</description><adurl/><offerid>-1</offerid><rentofferid/><rentbuyout/></furnitype>
+<furnitype id="1425626597" classname="hear5"><name>hear5 name</name><description>hear5 desc</description><adurl/><offerid>-1</offerid><rentofferid/><rentbuyout/></furnitype>
+<furnitype id="1425626598" classname="hear6"><name>hear6 name</name><description>hear6 desc</description><adurl/><offerid>-1</offerid><rentofferid/><rentbuyout/></furnitype>
+<furnitype id="1425626599" classname="hear7"><name>hear7 name</name><description>hear7 desc</description><adurl/><offerid>-1</offerid><rentofferid/><rentbuyout/></furnitype>
+<furnitype id="1425626600" classname="hear8"><name>hear8 name</name><description>hear8 desc</description><adurl/><offerid>-1</offerid><rentofferid/><rentbuyout/></furnitype>
+<furnitype id="1425626601" classname="hear9"><name>hear9 name</name><description>hear9 desc</description><adurl/><offerid>-1</offerid><rentofferid/><rentbuyout/></furnitype>
+<furnitype id="1425626602" classname="hear0"><name>hear0 name</name><description>hear0 desc</description><adurl/><offerid>-1</offerid><rentofferid/><rentbuyout/></furnitype>
+<furnitype id="1425626603" classname="hear1"><name>test</name><description>test</description><adurl/><offerid>-1</offerid><rentofferid/><rentbuyout/></furnitype>
+<furnitype id="1425626604" classname="hear2"><name>hear2 name</name><description>hear2 desc</description><adurl/><offerid>-1</offerid><rentofferid/><rentbuyout/></furnitype>
+</roomitemtypes>
+  <wallitemtypes>
+  <furnitype id="1425626595" classname="hear3"><name>hear3 name heyyy</name><description>hear3 desc</description><adurl/><offerid>-1</offerid><rentofferid/><rentbuyout/></furnitype>
+</wallitemtypes>
+</furnidata>
