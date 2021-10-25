@@ -146,8 +146,8 @@ ipcMain.on("startAddItems", async (event, furnis, neworexisting, selectPageAdd, 
     /* Check MySQL Connection */
     mySqlCon.query('SELECT 1', (error) => {
         if (error) {
-            errorAlert("MySQL Error!", addItem);
             log(`MySQL Error => ${error}`);
+            errorAlert("MySQL Error!", addItem);
             return false;
         }
     });
@@ -161,7 +161,7 @@ ipcMain.on("startAddItems", async (event, furnis, neworexisting, selectPageAdd, 
         /* Create page and get the id */
         pageId = await new Promise(resolve => {
             log(`Creating catalog_page => ${pageName}`)
-            mySqlCon.query(String(configData.mysqlSettings.pageQuery), { caption: pageName, parentid: parentPageId }, function (error, results) {
+            mySqlCon.query(String(configData.mysqlSettings.pageQuery), { caption: pageName, parentid: parentPage }, function (error, results) {
                 if (error) {
                     log(`Creating page error => ${error}`);
                     throw error;
@@ -171,8 +171,8 @@ ipcMain.on("startAddItems", async (event, furnis, neworexisting, selectPageAdd, 
         });
     }
 
-    console.log(`Page ID: ${pageId}`);
-
+    log(`Created catalog_page => ID ${pageId}`)
+    
     for (i = 0; furnis.length > i; i++) {
 
         /* Insert items_base and get the id */
